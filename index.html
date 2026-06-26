@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ассистент Оксаны</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #f8f8f6;
+    --surface: #ffffff;
+    --surface-2: #f2f1ee;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text-2: #5a5a57;
+    --text-3: #9a9a96;
+    --purple-bg: #EEEDFE;
+    --purple: #534AB7;
+    --purple-border: #AFA9EC;
+    --purple-text: #3C3489;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --surface-2: #262624;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --text: #f0f0ec;
+      --text-2: #a8a8a4;
+      --text-3: #666663;
+      --purple-bg: #26215C;
+      --purple: #7F77DD;
+      --purple-border: #534AB7;
+      --purple-text: #AFA9EC;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .app { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 0.5px solid var(--border); }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--purple-bg); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--purple-text); flex-shrink: 0; }
+  .header h1 { font-size: 16px; font-weight: 600; color: var(--text); }
+  .header p { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+  .mode-btn { padding: 12px 8px; border-radius: var(--radius-lg); border: 0.5px solid var(--border); background: var(--surface); cursor: pointer; text-align: center; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+  .mode-btn.active { border-color: var(--purple-border); background: var(--purple-bg); }
+  .mode-btn i { font-size: 22px; color: var(--text-3); display: block; margin-bottom: 5px; }
+  .mode-btn.active i { color: var(--purple); }
+  .mode-btn .mlabel { font-size: 12px; font-weight: 500; color: var(--text-2); }
+  .mode-btn.active .mlabel { color: var(--purple-text); }
+  .mode-btn .msub { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+  .card-label { font-size: 10px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 6px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: var(--surface-2); font-size: 12px; color: var(--text-2); cursor: pointer; transition: all 0.12s; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .chip:active { transform: scale(0.96); }
+  .chip.sel { border-color: var(--purple-border); color: var(--purple-text); background: var(--purple-bg); font-weight: 500; }
+
+  textarea, input[type=text] { width: 100%; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 12px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--text); outline: none; transition: border-color 0.15s; }
+  textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+  textarea:focus, input[type=text]:focus { border-color: var(--purple-border); }
+  textarea::placeholder, input::placeholder { color: var(--text-3); }
+
+  .tone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tone-opt { padding: 9px 10px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--surface-2); font-size: 12px; color: var(--text-2); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.12s; -webkit-tap-highlight-color: transparent; }
+  .tone-opt i { font-size: 15px; }
+  .tone-opt.sel { border-color: var(--purple-border); background: var(--purple-bg); color: var(--purple-text); }
+
+  .gen-btn { width: 100%; padding: 14px; border-radius: var(--radius-lg); border: none; background: var(--purple); color: #fff; font-family: 'Inter', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 20px; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+  .gen-btn:active { transform: scale(0.98); opacity: 0.9; }
+  .gen-btn i { font-size: 18px; }
+
+  .loading { display: none; align-items: center; gap: 10px; padding: 16px; color: var(--text-3); font-size: 13px; background: var(--surface); border-radius: var(--radius-lg); margin-bottom: 16px; border: 0.5px solid var(--border); }
+  .loading.show { display: flex; }
+  .dots { display: flex; gap: 4px; }
+  .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--purple); animation: pulse 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%,80%,100%{transform:scale(0.5);opacity:0.3}40%{transform:scale(1);opacity:1} }
+
+  .result { display: none; background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 20px; }
+  .result.show { display: block; }
+  .result-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 0.5px solid var(--border); background: var(--surface-2); }
+  .result-label { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .copy-btn { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); background: none; border: 0.5px solid var(--border); border-radius: var(--radius); padding: 5px 10px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.12s; }
+  .copy-btn:hover { background: var(--surface); }
+  .result-body { padding: 16px; font-size: 14px; line-height: 1.75; color: var(--text); white-space: pre-wrap; }
+  .result-footer { padding: 10px 16px 14px; border-top: 0.5px solid var(--border); }
+  .tip { font-size: 12px; color: var(--text-3); display: flex; gap: 6px; align-items: flex-start; line-height: 1.5; margin-top: 6px; }
+  .tip i { font-size: 13px; color: var(--purple); flex-shrink: 0; margin-top: 1px; }
+
+  .section-gap { margin-top: 10px; }
+  .field-gap { margin-top: 8px; }
+  .divider { height: 0.5px; background: var(--border); margin: 12px 0; }
+
+  @media (max-width: 400px) {
+    .modes { gap: 6px; }
+    .mode-btn { padding: 10px 4px; }
+    .mode-btn .mlabel { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="avatar">ОН</div>
+    <div>
+      <h1>Ассистент Оксаны</h1>
+      <p>Пишет твоим голосом — коротко, честно, без показухи</p>
+    </div>
+  </div>
+
+  <div class="modes">
+    <button class="mode-btn active" onclick="setMode('post')" id="m-post">
+      <i class="ti ti-pencil"></i>
+      <div class="mlabel">Пост</div>
+      <div class="msub">Instagram · TG</div>
+    </button>
+    <button class="mode-btn" onclick="setMode('stories')" id="m-stories">
+      <i class="ti ti-layout-cards"></i>
+      <div class="mlabel">Сторис</div>
+      <div class="msub">Опросы · вопросы</div>
+    </button>
+    <button class="mode-btn" onclick="setMode('plan')" id="m-plan">
+      <i class="ti ti-calendar"></i>
+      <div class="mlabel">Идеи</div>
+      <div class="msub">На неделю</div>
+    </button>
+  </div>
+
+  <!-- POST MODE -->
+  <div id="view-post">
+    <div class="card">
+      <div class="card-label">О чём пост?</div>
+      <textarea id="post-topic" placeholder="Напиши как себе: «сегодня была на стройке, плитку не завезли, злюсь — но стройка идёт» или выбери тему ниже"></textarea>
+      <div class="field-gap"></div>
+      <div class="chips" id="topic-chips">
+        <span class="chip" onclick="setTopic('Строительство пятого филиала — что происходит прямо сейчас')">Стройка пятого</span>
+        <span class="chip" onclick="setTopic('Маша и бессонная ночь — жизнь мамы и директора одновременно')">Маша и ночи</span>
+        <span class="chip" onclick="setTopic('Аудит SOLO с Максимом — что обнаружили, что меняем')">Аудит SOLO</span>
+        <span class="chip" onclick="setTopic('Ищем педагогов для ПРОТАНЦЫ — почему это сложнее, чем кажется')">Педагоги</span>
+        <span class="chip" onclick="setTopic('Хочется всё бросить, но принципиально не бросаю — про усталость честно')">Усталость</span>
+        <span class="chip" onclick="setTopic('Как выбрать хорошую танцевальную школу — говорю честно, без рекламы')">Экспертный</span>
+        <span class="chip" onclick="setTopic('Вести бизнес с мужем — честно о том, как это на самом деле')">Бизнес с мужем</span>
+        <span class="chip" onclick="setTopic('Кэмп ПРОТАНЦЫ — подготовка идёт, осталось мало мест')">Кэмп</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Платформа</div>
+      <div class="tone-grid">
+        <div class="tone-opt sel" onclick="selectOpt(this,'plt','instagram')" data-val="instagram">
+          <i class="ti ti-brand-instagram"></i> Instagram
+        </div>
+        <div class="tone-opt" onclick="selectOpt(this,'plt','telegram')" data-val="telegram">
+          <i class="ti ti-brand-telegram"></i> Telegram
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Настроение</div>
+      <div class="tone-grid">
+        <div class="tone-opt sel" onclick="selectOpt(this,'mood','живой и честный')">
+          <i class="ti ti-heart"></i> Живой, честный
+        </div>
+        <div class="tone-opt" onclick="selectOpt(this,'mood','экспертный')">
+          <i class="ti ti-school"></i> Экспертный
+        </div>
+        <div class="tone-opt" onclick="selectOpt(this,'mood','с лёгкой иронией')">
+          <i class="ti ti-mood-smile"></i> С иронией
+        </div>
+        <div class="tone-opt" onclick="selectOpt(this,'mood','вовлекающий с вопросом')">
+          <i class="ti ti-message-circle"></i> Вовлекающий
+        </div>
+      </div>
+    </div>
+
+    <button class="gen-btn" onclick="generate('post')">
+      <i class="ti ti-sparkles"></i> Написать пост
+    </button>
+  </div>
+
+  <!-- STORIES MODE -->
+  <div id="view-stories" style="display:none">
+    <div class="card">
+      <div class="card-label">Тип сторис</div>
+      <div class="chips">
+        <span class="chip sel" onclick="selChip(this,'stype')">Опрос</span>
+        <span class="chip" onclick="selChip(this,'stype')">Вопрос к аудитории</span>
+        <span class="chip" onclick="selChip(this,'stype')">За кадром</span>
+        <span class="chip" onclick="selChip(this,'stype')">Анонс поста</span>
+        <span class="chip" onclick="selChip(this,'stype')">День директора</span>
+        <span class="chip" onclick="selChip(this,'stype')">Личное</span>
+      </div>
+    </div>
+    <div class="card section-gap">
+      <div class="card-label">Что происходит сейчас</div>
+      <input type="text" id="stories-ctx" placeholder="стройка, Кэмп, аудит SOLO, Маша...">
+    </div>
+    <button class="gen-btn" onclick="generate('stories')">
+      <i class="ti ti-sparkles"></i> Придумать сторис
+    </button>
+  </div>
+
+  <!-- PLAN MODE -->
+  <div id="view-plan" style="display:none">
+    <div class="card">
+      <div class="card-label">Актуальные темы недели</div>
+      <div class="chips">
+        <span class="chip sel" onclick="toggleChip(this)">Стройка</span>
+        <span class="chip sel" onclick="toggleChip(this)">ПРОТАНЦЫ</span>
+        <span class="chip" onclick="toggleChip(this)">SOLO</span>
+        <span class="chip" onclick="toggleChip(this)">Личное / семья</span>
+        <span class="chip" onclick="toggleChip(this)">Кэмп</span>
+        <span class="chip" onclick="toggleChip(this)">Педагоги</span>
+        <span class="chip" onclick="toggleChip(this)">Максим</span>
+        <span class="chip" onclick="toggleChip(this)">Маша</span>
+      </div>
+    </div>
+    <button class="gen-btn" onclick="generate('plan')">
+      <i class="ti ti-sparkles"></i> Составить план на неделю
+    </button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <span id="loading-msg">Пишу твоим голосом...</span>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-header">
+      <span class="result-label" id="result-label">Готовый пост</span>
+      <button class="copy-btn" onclick="copyText()">
+        <i class="ti ti-copy" id="copy-icon"></i>
+        <span id="copy-label">Скопировать</span>
+      </button>
+    </div>
+    <div class="result-body" id="result-body"></div>
+    <div class="result-footer" id="result-footer"></div>
+  </div>
+
+</div>
+
+<script>
+const BRIEF = `Ты — ИИ-ассистент для блога Оксаны Нурисламовны (@oksana_nurislamovna).
+
+КТО ОНА: директор сети ПРОТАНЦЫ (4 танцевальных центра в Набережных Челнах, строится пятый) и мебельного центра SOLO. 40 лет, трое детей: 17, 14 и 1 год (Маша). Муж — Максим, партнёр по бизнесу.
+
+ЕЁ ГОЛОС — главное. Соблюдай строго:
+— Короткие предложения. Максимум 2 строки — потом точка или новый абзац.
+— Начинай с конкретной детали или события, не с вывода.
+— Признаётся в сомнениях и усталости, но всегда даёт вывод. Это честность, не нытьё.
+— Цифры делают текст живым: «2,5 млн», «в 5 утра», «четыре филиала».
+— Эмодзи только как интонация — не как украшение. Максимум 2–3 на текст. 🫠 вместо абзаца про усталость — это нормально.
+— Обращение на «ты», тепло, по-свойски. Не официально.
+— Переключается между темами естественно — как в жизни. Это не хаос, это она.
+
+ЗАПРЕЩЕНО: «уникальный», «профессиональный», «команда мечты», длинные вводные, пафосные выводы, показуха, хвастовство, чёрный юмор.
+
+ПРИМЕРЫ ЕЁ ФРАЗ: «Много вопросов, мало ответов», «Принципиально ничего не отменяю. Раз решила — надо делать», «Вырубилась с ней на диване часов в 5 утра», «И сколько ещё впереди работы 🤦‍♀️», «Что это. Усталость, авитаминоз или лень матушка»
+
+ЦЕЛЬ БЛОГА: стать экспертом танцевального рынка России — известным за пределами Набережных Челнов. Не через пафос, а через честность и реальный опыт.`;
+
+let plt = 'instagram';
+let mood = 'живой и честный';
+let stype = 'Опрос';
+
+function setMode(m) {
+  ['post','stories','plan'].forEach(x => {
+    document.getElementById('view-'+x).style.display = x===m ? 'block' : 'none';
+    document.getElementById('m-'+x).classList.toggle('active', x===m);
+  });
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('loading').classList.remove('show');
+}
+
+function selectOpt(el, group, val) {
+  el.closest('.tone-grid').querySelectorAll('.tone-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  if(group==='plt') plt = val;
+  if(group==='mood') mood = val;
+}
+
+function setTopic(val) {
+  document.getElementById('post-topic').value = val;
+}
+
+function selChip(el, group) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  if(group==='stype') stype = el.textContent.trim();
+}
+
+function toggleChip(el) {
+  el.classList.toggle('sel');
+}
+
+function getSelTopics() {
+  return Array.from(document.querySelectorAll('#view-plan .chip.sel')).map(c => c.textContent.trim()).join(', ');
+}
+
+async function generate(mode) {
+  const loading = document.getElementById('loading');
+  const result = document.getElementById('result');
+  const body = document.getElementById('result-body');
+  const label = document.getElementById('result-label');
+  const footer = document.getElementById('result-footer');
+  const msg = document.getElementById('loading-msg');
+
+  result.classList.remove('show');
+  loading.classList.add('show');
+
+  let prompt = '';
+
+  if(mode === 'post') {
+    const topic = document.getElementById('post-topic').value.trim();
+    if(!topic) { loading.classList.remove('show'); alert('Напиши тему или выбери подсказку'); return; }
+    label.textContent = 'Готовый пост · ' + (plt==='instagram'?'Instagram':'Telegram');
+    msg.textContent = 'Пишу твоим голосом...';
+    prompt = `${BRIEF}\n\nЗадача: напиши пост для ${plt==='instagram'?'Instagram (3–7 коротких абзацев, в конце 3–4 хэштега)':'Telegram (150–300 слов, без хэштегов, можно чуть глубже)'}.\n\nТема: ${topic}\nНастроение: ${mood}\n\nВажно: начни с конкретной детали, не с вывода. Строго следуй голосу Оксаны. Не добавляй слова которых она не говорит.`;
+    footer.innerHTML = `<div class="tip"><i class="ti ti-eye"></i><span>Проверь: можно ли это представить сказанным вслух, стоя на стройке? Если нет — правь.</span></div><div class="tip"><i class="ti ti-edit"></i><span>Добавь свою деталь — что-то, что знаешь только ты. Одно предложение делает текст живым.</span></div>`;
+  } else if(mode === 'stories') {
+    const ctx = document.getElementById('stories-ctx').value.trim() || 'стройка пятого филиала';
+    label.textContent = 'Сторис · ' + stype;
+    msg.textContent = 'Придумываю варианты...';
+    prompt = `${BRIEF}\n\nЗадача: придумай 3 варианта сторис типа "${stype}" на тему: ${ctx}.\n\nДля каждого:\n— Заголовок или текст на сторис (очень коротко, 1–7 слов)\n— Если опрос — два варианта ответа\n— Если вопрос — чёткий живой вопрос к подписчикам\n\nПиши в голосе Оксаны. Живо, без пафоса.`;
+    footer.innerHTML = `<div class="tip"><i class="ti ti-eye"></i><span>Выбери тот вариант, который ощущается как «это точно моё» — и публикуй как есть.</span></div>`;
+  } else {
+    const topics = getSelTopics() || 'ПРОТАНЦЫ, стройка';
+    label.textContent = 'Контент-план на неделю';
+    msg.textContent = 'Составляю план...';
+    prompt = `${BRIEF}\n\nЗадача: составь контент-план на 7 дней (пн–вс).\nАктуальные темы: ${topics}.\n\nФормат для каждого дня:\n[День] | [Тип: Reels / Пост Instagram / Пост TG / Сторис] | [Тема в 1–2 предложения]\n\nПравило: 2 дня — личный контент, 1 день — экспертный пост, остальное — закулисье и текущие события. Пиши конкретно, без воды.`;
+    footer.innerHTML = `<div class="tip"><i class="ti ti-calendar"></i><span>Этот план — основа. Можешь менять темы местами по обстоятельствам недели.</span></div>`;
+  }
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b => b.text||'').join('') || 'Что-то пошло не так. Попробуй ещё раз.';
+    body.textContent = text;
+    loading.classList.remove('show');
+    result.classList.add('show');
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch(e) {
+    body.textContent = 'Ошибка соединения. Проверь интернет и попробуй снова.';
+    loading.classList.remove('show');
+    result.classList.add('show');
+  }
+}
+
+function copyText() {
+  navigator.clipboard.writeText(document.getElementById('result-body').textContent).then(() => {
+    document.getElementById('copy-icon').className = 'ti ti-check';
+    document.getElementById('copy-label').textContent = 'Скопировано';
+    setTimeout(() => {
+      document.getElementById('copy-icon').className = 'ti ti-copy';
+      document.getElementById('copy-label').textContent = 'Скопировать';
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
